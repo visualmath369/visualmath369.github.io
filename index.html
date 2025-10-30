@@ -1,0 +1,3007 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VisualMath - Explorador Matemático</title>
+  
+  <!-- Plotly -->
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  
+  <!-- MathLive -->
+  <script src="https://unpkg.com/mathlive"></script>
+  <link rel="stylesheet" href="https://unpkg.com/mathlive/dist/mathlive.core.css">
+  <link rel="stylesheet" href="https://unpkg.com/mathlive/dist/mathlive.css">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* ==========================================
+       VARIÁVEIS CSS - TEMA CLARO
+       ========================================== */
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #818cf8;
+      --secondary: #f8fafc;
+      --accent: #06d6a0;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --text-lighter: #94a3b8;
+      --border: #e2e8f0;
+      --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      
+      /* Cores dos cortes */
+      --cut-x: #ff4444;
+      --cut-y: #44ff44;
+      --cut-z: #4444ff;
+    }
+
+    /* ==========================================
+       TEMA ESCURO - CORES CORRIGIDAS
+       ========================================== */
+    [data-theme="dark"] {
+      --primary: #818cf8;
+      --primary-dark: #6366f1;
+      --primary-light: #a5b4fc;
+      --secondary: #1e293b;
+      --accent: #06d6a0;
+      --text: #f8fafc;
+      --text-light: #e2e8f0;
+      --text-lighter: #cbd5e1;
+      --border: #475569;
+      --background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --card-bg: rgba(30, 41, 59, 0.95);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================
+       RESET E BASE
+       ========================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* ==========================================
+       HEADER
+       ========================================== */
+    .header {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo i {
+      font-size: 2rem;
+      color: var(--primary);
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      flex: 1;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ==========================================
+       LAYOUT PRINCIPAL
+       ========================================== */
+    .container {
+      display: flex;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      gap: 2rem;
+      min-height: calc(100vh - 80px);
+    }
+
+    /* ==========================================
+       SIDEBAR
+       ========================================== */
+    .sidebar {
+      width: 380px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 10px;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover {
+      background: var(--text-lighter);
+    }
+
+    .control-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .control-card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .control-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .control-card h3 i {
+      color: var(--primary);
+    }
+
+    /* ==========================================
+       BOTÕES DE MODO
+       ========================================== */
+    .view-mode-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .view-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .view-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .view-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .view-btn i {
+      font-size: 1.2rem;
+    }
+
+    /* ==========================================
+       FORMULÁRIOS
+       ========================================== */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .form-select, .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s ease;
+      background: var(--card-bg);
+      color: var(--text);
+    }
+
+    .form-select:focus, .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .range-value {
+      display: block;
+      text-align: right;
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .math-field {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: var(--card-bg);
+      min-height: 60px;
+      font-size: 16px;
+      transition: border-color 0.3s ease;
+    }
+
+    .math-field:focus {
+      border-color: var(--primary);
+    }
+
+    .keyboard-btn {
+      width: 100%;
+      padding: 10px;
+      background: var(--secondary);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: all 0.3s ease;
+    }
+
+    .keyboard-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* ==========================================
+       CHECKBOXES
+       ========================================== */
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 8px;
+      transition: background 0.3s ease;
+    }
+
+    .checkbox-label:hover {
+      background: var(--secondary);
+    }
+
+    .checkbox-label input {
+      display: none;
+    }
+
+    .checkmark {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      position: relative;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .checkbox-label input:checked + .checkmark {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .checkbox-label input:checked + .checkmark::after {
+      content: '✓';
+      position: absolute;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* ==========================================
+       EXEMPLOS
+       ========================================== */
+    .examples-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .example-btn {
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .example-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .example-btn .title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .example-btn .formula {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* ==========================================
+       BOTÕES
+       ========================================== */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-primary, .btn-secondary, .btn-tool, .btn-icon {
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+      transform: translateY(-2px);
+    }
+
+    .btn-tool {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      font-size: 0.9rem;
+      padding: 10px;
+      justify-content: flex-start;
+    }
+
+    .btn-tool:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-icon {
+      padding: 10px 14px;
+      background: var(--card-bg);
+      color: var(--text-light);
+      border: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    .btn-icon:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* ==========================================
+       ÁREA PRINCIPAL
+       ========================================== */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .view-container {
+      display: none;
+      flex: 1;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .view-container.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .split-view {
+      display: none;
+      flex-direction: row;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .split-view.active {
+      display: flex;
+    }
+
+    .view-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .view-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--secondary);
+    }
+
+    .view-header h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .graph-container {
+      flex: 1;
+      min-height: 500px;
+      position: relative;
+      background: var(--card-bg);
+    }
+
+    /* ==========================================
+       PAINEL DE INFORMAÇÕES
+       ========================================== */
+    .info-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    .info-item i {
+      color: var(--primary);
+    }
+
+    /* ==========================================
+       MODAIS
+       ========================================== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: slideUp 0.3s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--secondary);
+    }
+
+    .modal-header h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--primary);
+    }
+
+    .history-list {
+      padding: 1.5rem;
+      overflow-y: auto;
+      max-height: 60vh;
+    }
+
+    .history-item {
+      padding: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: var(--card-bg);
+    }
+
+    .history-item:hover {
+      border-color: var(--primary);
+      transform: translateX(4px);
+    }
+
+    .history-item .equation {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .history-item .timestamp {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    /* ==========================================
+       ESTADOS
+       ========================================== */
+    .loading {
+      opacity: 0.7;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+      animation: slideUp 0.3s ease;
+    }
+
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .message.warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+
+    .message.info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+
+    /* ==========================================
+       RESPONSIVIDADE
+       ========================================== */
+    @media (max-width: 1024px) {
+      .container {
+        flex-direction: column;
+        padding: 1rem;
+      }
+      
+      .sidebar {
+        width: 100%;
+        max-height: none;
+      }
+      
+      .split-view {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+      
+      .header-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      
+      .view-mode-buttons {
+        grid-template-columns: 1fr;
+      }
+      
+      .info-panel {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+      
+      .modal-content {
+        width: 95%;
+        max-height: 90vh;
+      }
+    }
+
+    /* ==========================================
+       SCROLLBAR CUSTOMIZADA
+       ========================================== */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--secondary);
+      border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 5px;
+      transition: background 0.3s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-lighter);
+    }
+
+    /* ==========================================
+       ANIMAÇÕES ESPECIAIS
+       ========================================== */
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    .loading-animation {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 100;
+    }
+    
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+    
+    .confetti {
+      animation-timing-function: cubic-bezier(0.1, 0.8, 0.9, 0.1);
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <i class="fas fa-cube"></i>
+        <h1>VisualMath</h1>
+      </div>
+      <p class="tagline">Explorador Interativo de Superfícies Matemáticas</p>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-icon" title="Alternar Tema">
+          <i class="fas fa-moon"></i>
+        </button>
+        <button id="save-btn" class="btn-icon" title="Salvar Visualização">
+          <i class="fas fa-save"></i>
+        </button>
+        <button id="history-btn" class="btn-icon" title="Histórico">
+          <i class="fas fa-history"></i>
+        </button>
+        <button id="export-btn" class="btn-icon" title="Exportar Imagem">
+          <i class="fas fa-download"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Sidebar de Controles -->
+    <aside class="sidebar">
+      <!-- Modo de Visualização -->
+      <div class="control-card">
+        <h3><i class="fas fa-desktop"></i> Modo de Visualização</h3>
+        <div class="view-mode-buttons">
+          <button class="view-btn active" data-view="3d">
+            <i class="fas fa-cube"></i>
+            <span>3D</span>
+          </button>
+          <button class="view-btn" data-view="2d">
+            <i class="fas fa-chart-line"></i>
+            <span>2D</span>
+          </button>
+          <button class="view-btn" data-view="both">
+            <i class="fas fa-columns"></i>
+            <span>Ambos</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Configurações da Superfície -->
+      <div class="control-card">
+        <h3><i class="fas fa-sliders-h"></i> Configurações</h3>
+        
+        <div class="form-group">
+          <label>Equação Matemática:</label>
+          <math-field id="math-input" class="math-field">z = x^2 + y^2</math-field>
+          <button class="keyboard-btn" data-target="math-input">
+            <i class="fas fa-keyboard"></i> Teclado Matemático
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label>Domínio (Range):</label>
+          <input id="range" type="number" value="5" step="1" min="1" max="20" class="form-input">
+          <span id="range-value" class="range-value">±5</span>
+        </div>
+
+        <div class="form-group">
+          <label>Resolução:</label>
+          <input id="resolution" type="range" value="50" min="20" max="100" step="10" class="form-input">
+          <span id="resolution-value" class="range-value">50 pontos</span>
+        </div>
+      </div>
+
+      <!-- Cortes e Seções -->
+      <div class="control-card">
+        <h3><i class="fas fa-cut"></i> Planos de Corte</h3>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="cutX" checked>
+            <span class="checkmark"></span>
+            <i class="fas fa-vector-square" style="color: #ff4444;"></i>
+            <span>Plano YZ (vermelho)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="cutY" checked>
+            <span class="checkmark"></span>
+            <i class="fas fa-vector-square" style="color: #44ff44;"></i>
+            <span>Plano XZ (verde)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="cutZ" checked>
+            <span class="checkmark"></span>
+            <i class="fas fa-vector-square" style="color: #4444ff;"></i>
+            <span>Plano XY (azul)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Animações -->
+      <div class="control-card">
+        <h3><i class="fas fa-play-circle"></i> Animações</h3>
+        <button id="auto-rotate" class="btn-tool">
+          <i class="fas fa-sync-alt"></i> Rotação Automática
+        </button>
+        <button id="animate-params" class="btn-tool">
+          <i class="fas fa-sliders-h"></i> Animar Parâmetros
+        </button>
+      </div>
+
+      <!-- Exemplos -->
+      <div class="control-card">
+        <h3><i class="fas fa-star"></i> Exemplos</h3>
+        <div class="examples-grid">
+          <button class="example-btn" data-eq="z = x^2 + y^2" data-name="Paraboloide">
+            <div class="title">Paraboloide</div>
+            <div class="formula">z = x² + y²</div>
+          </button>
+          <button class="example-btn" data-eq="z = sin(x) * cos(y)" data-name="Ondulação">
+            <div class="title">Ondulação</div>
+            <div class="formula">z = sin(x)cos(y)</div>
+          </button>
+          <button class="example-btn" data-eq="x^2 + y^2 + z^2 = 25" data-name="Esfera">
+            <div class="title">Esfera</div>
+            <div class="formula">x² + y² + z² = 25</div>
+          </button>
+          <button class="example-btn" data-eq="z = x^2 - y^2" data-name="Sela de Cavalo">
+            <div class="title">Sela de Cavalo</div>
+            <div class="formula">z = x² - y²</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ações -->
+      <div class="actions">
+        <button id="plot-button" class="btn-primary">
+          <i class="fas fa-play"></i> Gerar Visualização
+        </button>
+        <button id="reset-button" class="btn-secondary">
+          <i class="fas fa-redo"></i> Redefinir
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área de Visualização -->
+    <main class="main-content">
+      <!-- Modo 3D -->
+      <div id="view-3d" class="view-container active">
+        <div class="view-header">
+          <h3><i class="fas fa-cube"></i> Visualização 3D</h3>
+        </div>
+        <div id="graph-3d" class="graph-container"></div>
+      </div>
+
+      <!-- Modo 2D -->
+      <div id="view-2d" class="view-container">
+        <div class="view-header">
+          <h3><i class="fas fa-chart-line"></i> Visualização 2D (Plano Cartesiano)</h3>
+        </div>
+        <div id="graph-2d" class="graph-container"></div>
+      </div>
+
+      <!-- Modo Ambos -->
+      <div id="view-both" class="view-container split-view">
+        <div class="view-column">
+          <div class="view-header">
+            <h3><i class="fas fa-cube"></i> 3D</h3>
+          </div>
+          <div id="graph-both-3d" class="graph-container"></div>
+        </div>
+        <div class="view-column">
+          <div class="view-header">
+            <h3><i class="fas fa-chart-line"></i> 2D</h3>
+          </div>
+          <div id="graph-both-2d" class="graph-container"></div>
+        </div>
+      </div>
+
+      <!-- Painel de Informações -->
+      <div class="info-panel">
+        <div class="info-item">
+          <i class="fas fa-info-circle"></i>
+          <span id="info-text">Pronto para visualizar</span>
+        </div>
+        <div class="info-item">
+          <i class="fas fa-clock"></i>
+          <span id="performance-info">-</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal de Histórico -->
+  <div id="history-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fas fa-history"></i> Histórico de Equações</h2>
+        <button class="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // MATH PARSER - CONVERSOR LATEX ATUALIZADO
+    // ==========================================
+
+    // Conversor LaTeX para JavaScript
+    function latexToJS(expr) {
+      if (!expr) return '';
+      
+      let processed = expr
+        // Operadores básicos
+        .replace(/\\cdot/g, '*')
+        .replace(/\\times/g, '*')
+        .replace(/\\div/g, '/')
+        
+        // Potências
+        .replace(/\^\{([^}]*)\}/g, '**($1)')
+        .replace(/\^(\w)/g, '**$1')
+        
+        // Raiz quadrada
+        .replace(/\\sqrt\{([^}]*)\}/g, 'Math.sqrt($1)')
+        .replace(/\\sqrt\[(\d+)\]\{([^}]*)\}/g, 'Math.pow($2, 1/$1)')
+        
+        // Frações
+        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '(($1)/($2))')
+        
+        // Constantes
+        .replace(/\\pi/g, 'Math.PI')
+        .replace(/\be\b/g, 'Math.E')
+        
+        // Funções trigonométricas
+        .replace(/\\sin/g, 'Math.sin')
+        .replace(/\\cos/g, 'Math.cos')
+        .replace(/\\tan/g, 'Math.tan')
+        .replace(/\bsin\b/g, 'Math.sin')
+        .replace(/\bcos\b/g, 'Math.cos')
+        .replace(/\btan\b/g, 'Math.tan')
+        
+        // Funções hiperbólicas
+        .replace(/\\sinh/g, 'Math.sinh')
+        .replace(/\\cosh/g, 'Math.cosh')
+        .replace(/\\tanh/g, 'Math.tanh')
+        
+        // Logaritmos
+        .replace(/\\ln/g, 'Math.log')
+        .replace(/\\log/g, 'Math.log10')
+        .replace(/\bln\b/g, 'Math.log')
+        .replace(/\blog\b/g, 'Math.log10')
+        
+        // Exponencial
+        .replace(/e\^\{([^}]*)\}/g, 'Math.exp($1)')
+        .replace(/e\^(\w)/g, 'Math.exp($1)')
+        
+        // Valor absoluto
+        .replace(/\|([^|]*)\|/g, 'Math.abs($1)')
+        .replace(/\\left\|/g, 'Math.abs(')
+        .replace(/\\right\|/g, ')')
+        
+        // Caracteres especiais
+        .replace(/\{\}/g, '')
+        .replace(/\\left\(/g, '(')
+        .replace(/\\right\)/g, ')')
+        .replace(/\\cdot/g, '*')
+        
+        .trim();
+
+      // Conversões específicas para formas geométricas - MELHORADO
+      processed = processed
+        .replace(/x\^2/g, '(x*x)')
+        .replace(/y\^2/g, '(y*y)')
+        .replace(/z\^2/g, '(z*z)')
+        .replace(/x\^2\s*\+\s*y\^2\s*\+\s*z\^2/g, '(x*x + y*y + z*z)')
+        .replace(/x\^2\s*\+\s*y^2/g, '(x*x + y*y)')
+        .replace(/x\^2\s*-\s*y\^2/g, '(x*x - y*y)')
+        .replace(/y\^2\s*-\s*x\^2/g, '(y*y - x*x)');
+
+      return processed;
+    }
+
+    // Detectar tipo de equação - MELHORADO
+    function detectEquationType(formula) {
+      const cleanFormula = formula.trim().toLowerCase();
+      
+      console.log('🔍 Analisando fórmula:', cleanFormula);
+      
+      // Se começa com z= é explícita
+      if (cleanFormula.startsWith('z=') || cleanFormula.startsWith('z =')) {
+        return 'explicit';
+      }
+      
+      // Se não tem =, assume explícita
+      if (!cleanFormula.includes('=')) {
+        return 'explicit';
+      }
+      
+      // Equações conhecidas implícitas
+      const implicitPatterns = [
+        /x\s*[\^²2]\s*[\+\-]\s*y\s*[\^²2]\s*[\+\-]\s*z\s*[\^²2]/, // x² + y² + z²
+        /x\s*[\^²2]\s*\/\s*\d+/, // x²/a²
+        /y\s*[\^²2]\s*\/\s*\d+/, // y²/b²  
+        /z\s*[\^²2]\s*\/\s*\d+/, // z²/c²
+        /ellipsoid|sphere|hyperboloid|paraboloid|cone|cylinder/i
+      ];
+      
+      for (const pattern of implicitPatterns) {
+        if (pattern.test(cleanFormula)) {
+          return 'implicit';
+        }
+      }
+      
+      // Se tem x, y, z nos dois lados do =, é implícita
+      const sides = cleanFormula.split('=');
+      if (sides.length === 2) {
+        const left = sides[0];
+        const right = sides[1];
+        const hasXYZ = (str) => str.includes('x') && str.includes('y') && str.includes('z');
+        
+        if (hasXYZ(left) || hasXYZ(right)) {
+          return 'implicit';
+        }
+      }
+      
+      // Padrão para outras equações com =
+      return cleanFormula.includes('=') ? 'implicit' : 'explicit';
+    }
+
+    // Processar fórmula - MELHORADO
+    function processFormula(input) {
+      const formula = latexToJS(input);
+      const type = detectEquationType(input);
+      
+      console.log('🔍 Processando fórmula:', input);
+      console.log('📐 Tipo detectado:', type);
+      console.log('🔄 Fórmula processada:', formula);
+      
+      if (type === 'explicit') {
+        // Extrair o lado direito de z = expressão
+        let rhs = formula;
+        if (formula.includes('=')) {
+          const parts = formula.split('=');
+          if (parts[0].trim() === 'z' || parts[0].includes('z')) {
+            rhs = parts[1].trim();
+          }
+        }
+        return { type: 'explicit', formula: rhs };
+      } else {
+        // Para implícitas: converter F(x,y,z)=C para F(x,y,z)-C
+        let processed = formula;
+        if (formula.includes('=')) {
+          const parts = formula.split('=');
+          if (parts.length === 2) {
+            const lhs = parts[0].trim();
+            const rhs = parts[1].trim();
+            processed = `(${lhs})-(${rhs})`;
+          }
+        }
+        return { type: 'implicit', formula: processed };
+      }
+    }
+
+    // Validador de funções
+    function validateFunction(fnString, variables) {
+      try {
+        const testValues = variables.map(() => 1);
+        const testFn = new Function(...variables, `return ${fnString};`);
+        const result = testFn(...testValues);
+        
+        return typeof result === 'number' && isFinite(result);
+      } catch (error) {
+        console.error('Erro na validação:', error);
+        return false;
+      }
+    }
+
+    // Gerador de ranges
+    function generateRange(start, end, step) {
+      const points = [];
+      for (let i = start; i <= end; i += step) {
+        points.push(parseFloat(i.toFixed(3)));
+      }
+      return points;
+    }
+
+    // ==========================================
+    // PLOTLY 2D - CORRIGIDO PARA PLANO CARTESIANO VISÍVEL
+    // ==========================================
+
+    class Plotly2DManager {
+      constructor(containerId) {
+        this.containerId = containerId;
+        this.currentPlot = null;
+        this.gridEnabled = true;
+        this.axesEnabled = true;
+        this.functions = [];
+      }
+
+      // Plotar função 2D - CORRIGIDO
+      plotFunction2D(x, y, equation, options = {}) {
+        const { 
+          color = '#6366f1', 
+          width = 3, 
+          name = equation,
+          showLegend = true,
+          mode = 'lines'
+        } = options;
+        
+        const trace = {
+          type: 'scatter',
+          x: x,
+          y: y,
+          mode: mode,
+          name: name,
+          line: mode === 'lines' ? {
+            color: color,
+            width: width,
+            shape: 'spline',
+            smoothing: 1.3
+          } : undefined,
+          marker: mode === 'markers' ? {
+            color: color,
+            size: 6,
+            symbol: 'circle'
+          } : undefined,
+          hovertemplate: 
+            '<b>' + name + '</b><br>' +
+            'x: %{x:.2f}<br>' +
+            'y: %{y:.2f}<extra></extra>',
+          showlegend: showLegend
+        };
+
+        const layout = this.createGeoGebraLayout(equation);
+        const config = this.createGeoGebraConfig();
+
+        // Limpar plot anterior
+        Plotly.purge(this.containerId);
+        
+        this.currentPlot = Plotly.newPlot(this.containerId, [trace], layout, config);
+        this.functions = [{ equation, color, data: { x, y } }];
+        
+        return this.currentPlot;
+      }
+
+      // Plotar curvas de nível (contour) - CORRIGIDO
+      plotContour(x, y, z, equation) {
+        // Garantir que temos dados válidos
+        const validZ = z.map(row => row.map(val => 
+          (typeof val === 'number' && isFinite(val)) ? val : 0
+        ));
+
+        const trace = {
+          type: 'contour',
+          x: x,
+          y: y,
+          z: validZ,
+          colorscale: [
+            [0, '#0d47a1'],
+            [0.2, '#1976d2'],
+            [0.4, '#42a5f5'],
+            [0.6, '#81c784'],
+            [0.8, '#ffa726'],
+            [1, '#ef5350']
+          ],
+          contours: {
+            coloring: 'heatmap',
+            showlabels: true,
+            labelfont: {
+              size: 11,
+              color: 'white',
+              family: 'Arial'
+            }
+          },
+          line: {
+            width: 2
+          },
+          hovertemplate: 
+            '<b>Curva de Nível</b><br>' +
+            'x: %{x:.2f}<br>' +
+            'y: %{y:.2f}<br>' +
+            'z: %{z:.2f}<extra></extra>'
+        };
+
+        const layout = this.createGeoGebraLayout('Curvas de Nível: ' + equation, {
+          showGrid: true,
+          xRange: [Math.min(...x), Math.max(...x)],
+          yRange: [Math.min(...y), Math.max(...y)]
+        });
+
+        const config = this.createGeoGebraConfig();
+
+        // Limpar plot anterior
+        Plotly.purge(this.containerId);
+        
+        this.currentPlot = Plotly.newPlot(this.containerId, [trace], layout, config);
+        return this.currentPlot;
+      }
+
+      // Criar layout no estilo GeoGebra - CORRIGIDO
+      createGeoGebraLayout(title = 'VisualMath 2D', options = {}) {
+        const {
+          showGrid = true,
+          showAxes = true,
+          xRange = [-8, 8],
+          yRange = [-8, 8],
+          aspectRatio = 1
+        } = options;
+
+        return {
+          title: {
+            text: title,
+            font: {
+              size: 16,
+              color: 'var(--text)',
+              family: 'Segoe UI, sans-serif',
+              weight: 600
+            },
+            x: 0.05,
+            xanchor: 'left'
+          },
+          xaxis: {
+            title: {
+              text: 'x',
+              font: {
+                size: 14,
+                color: 'var(--text)',
+                weight: 600
+              }
+            },
+            gridcolor: showGrid ? 'rgba(0,0,0,0.1)' : 'rgba(0,0,0,0)',
+            gridwidth: 1,
+            zerolinecolor: showAxes ? 'var(--text)' : 'rgba(0,0,0,0)',
+            zerolinewidth: 2,
+            range: xRange,
+            showgrid: showGrid,
+            showline: showAxes,
+            linecolor: 'var(--text)',
+            linewidth: 2,
+            mirror: true,
+            ticks: 'outside',
+            tickcolor: 'var(--text)',
+            ticklen: 6,
+            tickwidth: 1,
+            tickfont: {
+              size: 11,
+              color: 'var(--text)',
+              family: 'Segoe UI'
+            }
+          },
+          yaxis: {
+            title: {
+              text: 'y',
+              font: {
+                size: 14,
+                color: 'var(--text)',
+                weight: 600
+              }
+            },
+            gridcolor: showGrid ? 'rgba(0,0,0,0.1)' : 'rgba(0,0,0,0)',
+            gridwidth: 1,
+            zerolinecolor: showAxes ? 'var(--text)' : 'rgba(0,0,0,0)',
+            zerolinewidth: 2,
+            range: yRange,
+            showgrid: showGrid,
+            showline: showAxes,
+            linecolor: 'var(--text)',
+            linewidth: 2,
+            mirror: true,
+            ticks: 'outside',
+            tickcolor: 'var(--text)',
+            ticklen: 6,
+            tickwidth: 1,
+            tickfont: {
+              size: 11,
+              color: 'var(--text)',
+              family: 'Segoe UI'
+            },
+            scaleanchor: 'x',
+            scaleratio: aspectRatio
+          },
+          margin: { t: 60, r: 40, b: 60, l: 60 },
+          paper_bgcolor: 'var(--card-bg)',
+          plot_bgcolor: 'var(--card-bg)',
+          showlegend: true,
+          legend: {
+            x: 1,
+            y: 1,
+            xanchor: 'right',
+            yanchor: 'top',
+            bgcolor: 'var(--card-bg)',
+            bordercolor: 'var(--border)',
+            borderwidth: 2,
+            font: {
+              size: 12,
+              color: 'var(--text)',
+              family: 'Segoe UI'
+            }
+          },
+          hoverlabel: {
+            bgcolor: 'var(--card-bg)',
+            bordercolor: 'var(--primary)',
+            font: {
+              size: 12,
+              color: 'var(--text)',
+              family: 'Segoe UI'
+            }
+          },
+          hovermode: 'closest'
+        };
+      }
+
+      createGeoGebraConfig() {
+        return {
+          responsive: true,
+          displaylogo: false,
+          displayModeBar: true,
+          modeBarButtonsToRemove: [
+            'lasso2d', 
+            'select2d', 
+            'autoScale2d',
+            'toggleSpikelines'
+          ],
+          scrollZoom: true,
+          doubleClick: 'reset',
+          dragmode: 'pan',
+          toImageButtonOptions: {
+            format: 'png',
+            filename: 'visualmath_2d',
+            width: 1200,
+            height: 800,
+            scale: 2
+          }
+        };
+      }
+
+      addFunction(x, y, equation, color = null) {
+        if (!this.currentPlot) return;
+
+        const colors = ['#6366f1', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6'];
+        const trace = {
+          type: 'scatter',
+          x: x,
+          y: y,
+          mode: 'lines',
+          name: equation,
+          line: {
+            color: color || colors[this.functions.length % colors.length],
+            width: 2.5,
+            shape: 'spline',
+            smoothing: 1.3
+          }
+        };
+
+        Plotly.addTraces(this.containerId, trace);
+        this.functions.push({ equation, color, data: { x, y } });
+      }
+
+      toggleGrid() {
+        this.gridEnabled = !this.gridEnabled;
+        Plotly.relayout(this.containerId, {
+          'xaxis.showgrid': this.gridEnabled,
+          'yaxis.showgrid': this.gridEnabled
+        });
+      }
+
+      toggleAxes() {
+        this.axesEnabled = !this.axesEnabled;
+        Plotly.relayout(this.containerId, {
+          'xaxis.showline': this.axesEnabled,
+          'yaxis.showline': this.axesEnabled,
+          'xaxis.zeroline': this.axesEnabled,
+          'yaxis.zeroline': this.axesEnabled
+        });
+      }
+
+      setRanges(xRange, yRange) {
+        Plotly.relayout(this.containerId, {
+          'xaxis.range': xRange,
+          'yaxis.range': yRange
+        });
+      }
+
+      clear() {
+        this.functions = [];
+        return Plotly.purge(this.containerId);
+      }
+
+      resize() {
+        return Plotly.Plots.resize(this.containerId);
+      }
+
+      exportImage(filename = 'visualmath-2d') {
+        return Plotly.toImage(this.containerId, {
+          format: 'png',
+          width: 1200,
+          height: 800,
+          scale: 2
+        }).then(function(dataUrl) {
+          const link = document.createElement('a');
+          link.download = filename + '.png';
+          link.href = dataUrl;
+          link.click();
+        });
+      }
+    }
+
+    // ==========================================
+    // PLOTLY 3D - GERENCIADOR COMPLETAMENTE CORRIGIDO
+    // ==========================================
+
+    class Plotly3DManager {
+      constructor(containerId) {
+        this.containerId = containerId;
+        this.currentPlot = null;
+        this.cameraState = null;
+        this.rotationInterval = null;
+      }
+
+      // Plotar superfície explícita CORRIGIDA
+      plotExplicit(x, y, z, equation, contours) {
+        // Corrigir dados para garantir estrutura correta
+        const validZ = [];
+        for (let i = 0; i < x.length; i++) {
+          let row = [];
+          for (let j = 0; j < y.length; j++) {
+            const value = z[i][j];
+            row.push(typeof value === 'number' && isFinite(value) ? value : 0);
+          }
+          validZ.push(row);
+        }
+
+        const data = [{
+          type: 'surface',
+          x: x,
+          y: y,
+          z: validZ,
+          colorscale: [
+            [0, '#0d47a1'],
+            [0.2, '#1976d2'],
+            [0.4, '#42a5f5'],
+            [0.6, '#81c784'],
+            [0.8, '#ffa726'],
+            [1, '#ef5350']
+          ],
+          lighting: {
+            ambient: 0.5,
+            diffuse: 0.9,
+            specular: 0.3,
+            roughness: 0.7,
+            fresnel: 0.4
+          },
+          lightposition: {
+            x: 1000,
+            y: 1000,
+            z: 1000
+          },
+          contours: {
+            x: {
+              show: contours.x,
+              color: '#ff4444',
+              width: 4,
+              highlight: true,
+              highlightcolor: '#ff6666',
+              highlightwidth: 6,
+              usecolormap: false
+            },
+            y: {
+              show: contours.y,
+              color: '#44ff44',
+              width: 4,
+              highlight: true,
+              highlightcolor: '#66ff66',
+              highlightwidth: 6,
+              usecolormap: false
+            },
+            z: {
+              show: contours.z,
+              color: '#4444ff',
+              width: 4,
+              highlight: true,
+              highlightcolor: '#6666ff',
+              highlightwidth: 6,
+              usecolormap: false
+            }
+          },
+          colorbar: {
+            title: {
+              text: 'z',
+              side: 'right',
+              font: {
+                size: 14,
+                color: 'var(--text)'
+              }
+            },
+            thickness: 20,
+            len: 0.7,
+            tickfont: {
+              size: 11,
+              color: 'var(--text)'
+            }
+          },
+          hovertemplate:
+            '<b>Superfície 3D</b><br>' +
+            'x: %{x:.2f}<br>' +
+            'y: %{y:.2f}<br>' +
+            'z: %{z:.2f}<extra></extra>',
+          opacity: 0.95
+        }];
+
+        const layout = this.createLayout(equation);
+        const config = this.createConfig();
+
+        this.currentPlot = Plotly.newPlot(this.containerId, data, layout, config);
+        this.setupCameraTracking();
+        
+        return this.currentPlot;
+      }
+
+      // Plotar superfície implícita MELHORADA
+      plotImplicit(xs, ys, zs, values, equation, contours, tol) {
+        console.log(`🎯 Plotando implícita com ${xs.length} pontos, tol: ${tol}`);
+
+        // Detecção melhorada de formas geométricas
+        const cleanEq = equation.toLowerCase().replace(/\s/g, '');
+        
+        if (cleanEq.includes('x^2+y^2+z^2=25') || cleanEq.includes('x²+y²+z²=25')) {
+          return this.plotSphereOptimized(equation, contours);
+        }
+
+        const trace = {
+          type: 'isosurface',
+          x: xs,
+          y: ys,
+          z: zs,
+          value: values,
+          isomin: -tol,
+          isomax: tol,
+          surface: {
+            show: true,
+            count: 1,
+            fill: 0.8
+          },
+          slices: {
+            x: {
+              show: contours.x,
+              locations: contours.x ? [0] : []
+            },
+            y: {
+              show: contours.y,
+              locations: contours.y ? [0] : []
+            },
+            z: {
+              show: contours.z,
+              locations: contours.z ? [0] : []
+            }
+          },
+          colorscale: [
+            [0, '#0d47a1'],
+            [0.5, '#42a5f5'],
+            [1, '#ef5350']
+          ],
+          opacity: 0.85,
+          caps: {
+            x: { show: false },
+            y: { show: false },
+            z: { show: false }
+          },
+          lighting: {
+            ambient: 0.6,
+            diffuse: 0.8,
+            specular: 0.2,
+            roughness: 0.7,
+            fresnel: 0.3
+          },
+          lightposition: {
+            x: 1000,
+            y: 1000,
+            z: 1000
+          },
+          hovertemplate:
+            '<b>Superfície Implícita</b><br>' +
+            'x: %{x:.2f}<br>' +
+            'y: %{y:.2f}<br>' +
+            'z: %{z:.2f}<extra></extra>'
+        };
+
+        const layout = this.createLayout(equation);
+        const config = this.createConfig();
+
+        this.currentPlot = Plotly.newPlot(this.containerId, [trace], layout, config);
+        this.setupCameraTracking();
+
+        return this.currentPlot;
+      }
+
+      // Método otimizado para esfera - COMPLETAMENTE CORRIGIDO COM CORTES
+      plotSphereOptimized(equation, contours) {
+        console.log('🏀 Usando método otimizado para esfera');
+        
+        const radius = 5;
+        const points = 50;
+        
+        // Gerar esfera usando coordenadas esféricas para surface
+        const x = [], y = [], z = [];
+        for (let i = 0; i <= points; i++) {
+          let theta = i * Math.PI / points;
+          let rowx = [], rowy = [], rowz = [];
+          for (let j = 0; j <= points; j++) {
+            let phi = j * 2 * Math.PI / points;
+            let sinTheta = Math.sin(theta);
+            let cosTheta = Math.cos(theta);
+            let sinPhi = Math.sin(phi);
+            let cosPhi = Math.cos(phi);
+            rowx.push(radius * sinTheta * cosPhi);
+            rowy.push(radius * sinTheta * sinPhi);
+            rowz.push(radius * cosTheta);
+          }
+          x.push(rowx);
+          y.push(rowy);
+          z.push(rowz);
+        }
+        
+        const trace = {
+          type: 'surface',
+          x: x,
+          y: y,
+          z: z,
+          colorscale: [
+            [0, '#4ecdc4'],
+            [0.5, '#45b7d1'], 
+            [1, '#96ceb4']
+          ],
+          contours: {
+            x: {
+              show: contours.x,
+              color: '#ff4444',
+              width: 4,
+              highlight: true,
+              highlightcolor: '#ff6666',
+              highlightwidth: 6,
+              usecolormap: false
+            },
+            y: {
+              show: contours.y,
+              color: '#44ff44',
+              width: 4,
+              highlight: true,
+              highlightcolor: '#66ff66',
+              highlightwidth: 6,
+              usecolormap: false
+            },
+            z: {
+              show: contours.z,
+              color: '#4444ff',
+              width: 4,
+              highlight: true,
+              highlightcolor: '#6666ff',
+              highlightwidth: 6,
+              usecolormap: false
+            }
+          },
+          lighting: {
+            ambient: 0.6,
+            diffuse: 0.9,
+            specular: 0.3,
+            roughness: 0.5
+          },
+          lightposition: {
+            x: 100,
+            y: 200,
+            z: 100
+          },
+          hovertemplate:
+            '<b>Esfera</b><br>' +
+            'x: %{x:.2f}<br>' +
+            'y: %{y:.2f}<br>' +
+            'z: %{z:.2f}<extra></extra>',
+          opacity: 0.9
+        };
+
+        const layout = this.createLayout(equation);
+        const config = this.createConfig();
+
+        this.currentPlot = Plotly.newPlot(this.containerId, [trace], layout, config);
+        this.setupCameraTracking();
+        
+        return this.currentPlot;
+      }
+
+      createLayout(equation) {
+        return {
+          title: {
+            text: equation,
+            font: {
+              size: 16,
+              color: 'var(--text)',
+              family: 'Segoe UI'
+            }
+          },
+          margin: { t: 50, r: 50, b: 50, l: 50 },
+          scene: {
+            xaxis: {
+              title: { text: 'x', font: { size: 12, color: 'var(--text)' } },
+              gridcolor: '#cbd5e1',
+              gridwidth: 1,
+              zerolinecolor: '#ff4444',
+              zerolinewidth: 3,
+              backgroundcolor: 'rgba(248, 250, 252, 0.5)'
+            },
+            yaxis: {
+              title: { text: 'y', font: { size: 12, color: 'var(--text)' } },
+              gridcolor: '#cbd5e1',
+              gridwidth: 1,
+              zerolinecolor: '#44ff44',
+              zerolinewidth: 3,
+              backgroundcolor: 'rgba(248, 250, 252, 0.5)'
+            },
+            zaxis: {
+              title: { text: 'z', font: { size: 12, color: 'var(--text)' } },
+              gridcolor: '#cbd5e1',
+              gridwidth: 1,
+              zerolinecolor: '#4444ff',
+              zerolinewidth: 3,
+              backgroundcolor: 'rgba(248, 250, 252, 0.5)'
+            },
+            camera: this.cameraState || {
+              eye: { x: 1.8, y: 1.8, z: 1.8 },
+              up: { x: 0, y: 0, z: 1 },
+              center: { x: 0, y: 0, z: 0 }
+            },
+            aspectratio: { x: 1, y: 1, z: 1 },
+            aspectmode: 'manual'
+          },
+          paper_bgcolor: 'rgba(0,0,0,0)',
+          plot_bgcolor: 'rgba(0,0,0,0)'
+        };
+      }
+
+      createConfig() {
+        return {
+          responsive: true,
+          displaylogo: false,
+          modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+          scrollZoom: true,
+          dragmode: 'orbit'
+        };
+      }
+
+      setupCameraTracking() {
+        const graph = document.getElementById(this.containerId);
+        if (graph) {
+          graph.on('plotly_relayout', (eventData) => {
+            if (eventData['scene.camera']) {
+              this.cameraState = eventData['scene.camera'];
+            }
+          });
+        }
+      }
+
+      resetCamera() {
+        this.cameraState = {
+          eye: { x: 1.5, y: 1.5, z: 1.5 },
+          up: { x: 0, y: 0, z: 1 },
+          center: { x: 0, y: 0, z: 0 }
+        };
+
+        if (this.currentPlot) {
+          Plotly.relayout(this.containerId, {
+            'scene.camera': this.cameraState
+          });
+        }
+      }
+
+      startRotation(speed = 0.015) {
+        if (this.rotationInterval) return;
+
+        let angle = 0;
+        this.rotationInterval = setInterval(() => {
+          angle += speed;
+          const eye = {
+            x: 2 * Math.cos(angle),
+            y: 2 * Math.sin(angle),
+            z: 1.5
+          };
+
+          Plotly.relayout(this.containerId, {
+            'scene.camera.eye': eye
+          });
+        }, 50);
+      }
+
+      stopRotation() {
+        if (this.rotationInterval) {
+          clearInterval(this.rotationInterval);
+          this.rotationInterval = null;
+        }
+      }
+
+      exportImage(filename = 'visualmath-3d') {
+        return Plotly.toImage(this.containerId, {
+          format: 'png',
+          width: 1200,
+          height: 800,
+          scale: 2
+        }).then(function(dataUrl) {
+          const link = document.createElement('a');
+          link.download = filename + '.png';
+          link.href = dataUrl;
+          link.click();
+        });
+      }
+
+      clear() {
+        this.stopRotation();
+        return Plotly.purge(this.containerId);
+      }
+
+      resize() {
+        return Plotly.Plots.resize(this.containerId);
+      }
+    }
+
+    // ==========================================
+    // STORAGE - SISTEMA DE SALVAMENTO
+    // ==========================================
+
+    class StorageManager {
+      constructor() {
+        this.storageKey = 'visualmath_data';
+        this.historyKey = 'visualmath_history';
+        this.settingsKey = 'visualmath_settings';
+      }
+
+      // Salvar visualização atual
+      saveVisualization(name, data) {
+        const visualizations = this.getVisualizations();
+        const timestamp = new Date().toISOString();
+        
+        const visualization = {
+          id: Date.now().toString(),
+          name: name,
+          equation: data.equation,
+          range: data.range,
+          resolution: data.resolution,
+          cuts: data.cuts,
+          viewMode: data.viewMode,
+          timestamp: timestamp
+        };
+        
+        visualizations.push(visualization);
+        localStorage.setItem(this.storageKey, JSON.stringify(visualizations));
+        
+        return visualization;
+      }
+
+      // Obter todas visualizações salvas
+      getVisualizations() {
+        const data = localStorage.getItem(this.storageKey);
+        return data ? JSON.parse(data) : [];
+      }
+
+      // Deletar visualização
+      deleteVisualization(id) {
+        let visualizations = this.getVisualizations();
+        visualizations = visualizations.filter(v => v.id !== id);
+        localStorage.setItem(this.storageKey, JSON.stringify(visualizations));
+      }
+
+      // Adicionar ao histórico
+      addToHistory(equation) {
+        const history = this.getHistory();
+        const timestamp = new Date().toISOString();
+        
+        // Evitar duplicatas consecutivas
+        if (history.length > 0 && history[0].equation === equation) {
+          return;
+        }
+        
+        history.unshift({
+          equation: equation,
+          timestamp: timestamp
+        });
+        
+        // Limitar a 50 itens
+        if (history.length > 50) {
+          history.pop();
+        }
+        
+        localStorage.setItem(this.historyKey, JSON.stringify(history));
+      }
+
+      // Obter histórico
+      getHistory() {
+        const data = localStorage.getItem(this.historyKey);
+        return data ? JSON.parse(data) : [];
+      }
+
+      // Limpar histórico
+      clearHistory() {
+        localStorage.removeItem(this.historyKey);
+      }
+
+      // Salvar configurações
+      saveSettings(settings) {
+        localStorage.setItem(this.settingsKey, JSON.stringify(settings));
+      }
+
+      // Obter configurações
+      getSettings() {
+        const data = localStorage.getItem(this.settingsKey);
+        return data ? JSON.parse(data) : this.getDefaultSettings();
+      }
+
+      // Configurações padrão
+      getDefaultSettings() {
+        return {
+          theme: 'light',
+          viewMode: '3d',
+          defaultRange: 5,
+          defaultResolution: 50,
+          autoRotate: false,
+          showGrid: true,
+          showAxes: true
+        };
+      }
+
+      // Exportar dados como JSON
+      exportData() {
+        const data = {
+          visualizations: this.getVisualizations(),
+          history: this.getHistory(),
+          settings: this.getSettings(),
+          exportDate: new Date().toISOString()
+        };
+        
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'visualmath_export.json';
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      // Importar dados de JSON
+      importData(jsonString) {
+        try {
+          const data = JSON.parse(jsonString);
+          
+          if (data.visualizations) {
+            localStorage.setItem(this.storageKey, JSON.stringify(data.visualizations));
+          }
+          if (data.history) {
+            localStorage.setItem(this.historyKey, JSON.stringify(data.history));
+          }
+          if (data.settings) {
+            localStorage.setItem(this.settingsKey, JSON.stringify(data.settings));
+          }
+          
+          return true;
+        } catch (error) {
+          console.error('Erro ao importar dados:', error);
+          return false;
+        }
+      }
+    }
+
+    // ==========================================
+    // THEMES - SISTEMA DE TEMAS
+    // ==========================================
+
+    class ThemeManager {
+      constructor() {
+        this.currentTheme = 'light';
+        this.init();
+      }
+
+      init() {
+        // Carregar tema salvo
+        const savedTheme = localStorage.getItem('visualmath_theme');
+        if (savedTheme) {
+          this.setTheme(savedTheme);
+        } else {
+          // Detectar preferência do sistema
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          this.setTheme(prefersDark ? 'dark' : 'light');
+        }
+      }
+
+      setTheme(theme) {
+        this.currentTheme = theme;
+        document.body.setAttribute('data-theme', theme);
+        localStorage.setItem('visualmath_theme', theme);
+        this.updateIcon();
+      }
+
+      toggle() {
+        const newTheme = this.currentTheme === 'light' ? 'dark' : 'light';
+        this.setTheme(newTheme);
+      }
+
+      updateIcon() {
+        const icon = document.querySelector('#theme-toggle i');
+        if (icon) {
+          icon.className = this.currentTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+      }
+
+      getTheme() {
+        return this.currentTheme;
+      }
+    }
+
+    // ==========================================
+    // ANIMATIONS - SISTEMA DE ANIMAÇÕES
+    // ==========================================
+
+    class AnimationManager {
+      constructor() {
+        this.isRotating = false;
+        this.rotationInterval = null;
+        this.paramAnimation = null;
+        this.currentAnimations = new Map();
+      }
+
+      // Rotação automática 3D
+      startRotation(plotly3DManager, speed = 0.01) {
+        if (this.isRotating) return;
+        
+        this.isRotating = true;
+        let angle = 0;
+        
+        this.rotationInterval = setInterval(() => {
+          angle += speed;
+          const eye = {
+            x: 2.5 * Math.cos(angle),
+            y: 2.5 * Math.sin(angle),
+            z: 1.8
+          };
+          
+          if (plotly3DManager && plotly3DManager.currentPlot) {
+            Plotly.relayout(plotly3DManager.containerId, {
+              'scene.camera.eye': eye
+            });
+          }
+        }, 50);
+      }
+
+      stopRotation() {
+        this.isRotating = false;
+        if (this.rotationInterval) {
+          clearInterval(this.rotationInterval);
+          this.rotationInterval = null;
+        }
+      }
+
+      // Animação de parâmetros (ex: a*x^2)
+      animateParameter(equation, paramName, startValue, endValue, duration = 3000) {
+        const steps = 60;
+        const stepDuration = duration / steps;
+        const stepValue = (endValue - startValue) / steps;
+        
+        let currentStep = 0;
+        let currentValue = startValue;
+        
+        this.paramAnimation = setInterval(() => {
+          if (currentStep >= steps) {
+            clearInterval(this.paramAnimation);
+            return;
+          }
+          
+          currentValue += stepValue;
+          currentStep++;
+          
+          // Atualizar equação com novo valor do parâmetro
+          const animatedEquation = equation.replace(paramName, currentValue.toFixed(2));
+          document.getElementById('math-input').setValue(animatedEquation);
+          
+          // Replotar se não estiver calculando
+          if (!window.appState.isCalculating) {
+            window.plotSurface();
+          }
+          
+        }, stepDuration);
+      }
+
+      // Transição suave entre equações
+      animateEquationTransition(newEquation, duration = 1000) {
+        const oldEquation = document.getElementById('math-input').getValue();
+        const steps = 30;
+        const stepDuration = duration / steps;
+        
+        let currentStep = 0;
+        
+        const animation = setInterval(() => {
+          if (currentStep >= steps) {
+            document.getElementById('math-input').setValue(newEquation);
+            clearInterval(animation);
+            if (!window.appState.isCalculating) {
+              window.plotSurface();
+            }
+            return;
+          }
+          
+          currentStep++;
+          // Efeito de digitação
+          if (currentStep === steps / 2) {
+            document.getElementById('math-input').setValue(newEquation);
+          }
+          
+        }, stepDuration);
+        
+        this.currentAnimations.set('equationTransition', animation);
+      }
+
+      // Animação de zoom
+      animateZoom(plotlyManager, targetZoom, duration = 1000) {
+        if (!plotlyManager || !plotlyManager.currentPlot) return;
+        
+        const steps = 30;
+        const stepDuration = duration / steps;
+        let currentStep = 0;
+        
+        const startZoom = { x: 1.5, y: 1.5, z: 1.5 };
+        
+        const animation = setInterval(() => {
+          if (currentStep >= steps) {
+            clearInterval(animation);
+            return;
+          }
+          
+          currentStep++;
+          const progress = currentStep / steps;
+          
+          const currentZoom = {
+            x: startZoom.x + (targetZoom.x - startZoom.x) * progress,
+            y: startZoom.y + (targetZoom.y - startZoom.y) * progress,
+            z: startZoom.z + (targetZoom.z - startZoom.z) * progress
+          };
+          
+          Plotly.relayout(plotlyManager.containerId, {
+            'scene.camera.eye': currentZoom
+          });
+          
+        }, stepDuration);
+        
+        this.currentAnimations.set('zoom', animation);
+      }
+
+      // Pulsar elementos da interface
+      pulseElement(elementId, duration = 1000) {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        
+        element.style.transition = `all ${duration}ms ease-in-out`;
+        element.style.transform = 'scale(1.1)';
+        element.style.boxShadow = '0 0 20px var(--primary)';
+        
+        setTimeout(() => {
+          element.style.transform = 'scale(1)';
+          element.style.boxShadow = '';
+        }, duration);
+      }
+
+      // Animação de loading
+      showLoadingAnimation(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        const loader = document.createElement('div');
+        loader.className = 'loading-animation';
+        loader.innerHTML = `
+          <div class="spinner"></div>
+          <p>Processando...</p>
+        `;
+        
+        container.appendChild(loader);
+        
+        return () => {
+          loader.remove();
+        };
+      }
+
+      // Parar todas as animações
+      stopAllAnimations() {
+        this.stopRotation();
+        
+        if (this.paramAnimation) {
+          clearInterval(this.paramAnimation);
+          this.paramAnimation = null;
+        }
+        
+        this.currentAnimations.forEach((animation, key) => {
+          clearInterval(animation);
+        });
+        this.currentAnimations.clear();
+      }
+
+      // Efeito de confetti para sucesso
+      showConfetti() {
+        const confettiContainer = document.createElement('div');
+        confettiContainer.className = 'confetti-container';
+        confettiContainer.style.cssText = `
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          z-index: 1000;
+        `;
+        
+        document.body.appendChild(confettiContainer);
+        
+        for (let i = 0; i < 50; i++) {
+          setTimeout(() => {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.cssText = `
+              position: absolute;
+              width: 10px;
+              height: 10px;
+              background: ${this.getRandomColor()};
+              top: -10px;
+              left: ${Math.random() * 100}%;
+              animation: fall ${Math.random() * 3 + 2}s linear forwards;
+              border-radius: 2px;
+            `;
+            
+            confettiContainer.appendChild(confetti);
+            
+            setTimeout(() => confetti.remove(), 3000);
+          }, i * 100);
+        }
+        
+        setTimeout(() => {
+          confettiContainer.remove();
+        }, 3000);
+      }
+
+      getRandomColor() {
+        const colors = ['#6366f1', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6'];
+        return colors[Math.floor(Math.random() * colors.length)];
+      }
+    }
+
+    // ==========================================
+    // MAIN - APLICAÇÃO PRINCIPAL COMPLETAMENTE CORRIGIDA
+    // ==========================================
+
+    // Estado global da aplicação
+    window.appState = {
+      currentView: '3d',
+      isCalculating: false,
+      currentEquation: '',
+      currentRange: 5,
+      currentResolution: 50,
+      theme: 'light'
+    };
+
+    // Instâncias globais
+    const plotly2D = new Plotly2DManager('graph-2d');
+    const plotly3D = new Plotly3DManager('graph-3d');
+    const plotly2DBoth = new Plotly2DManager('graph-both-2d');
+    const plotly3DBoth = new Plotly3DManager('graph-both-3d');
+    const storage = new StorageManager();
+    const themeManager = new ThemeManager();
+    const animationManager = new AnimationManager();
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🚀 VisualMath Inicializando...');
+      initializeEventListeners();
+      loadSavedSettings();
+      plotSurface(); // Plot inicial
+    });
+
+    function initializeEventListeners() {
+      // Modos de visualização
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const view = e.target.closest('.view-btn').dataset.view;
+          switchView(view);
+        });
+      });
+      
+      // Teclado matemático
+      document.querySelector('.keyboard-btn').addEventListener('click', (e) => {
+        const target = e.target.closest('.keyboard-btn').dataset.target;
+        document.getElementById(target).executeCommand('showVirtualKeyboard');
+      });
+      
+      // Controles
+      document.getElementById('range').addEventListener('input', updateRangeValue);
+      document.getElementById('resolution').addEventListener('input', updateResolutionValue);
+      
+      // Cortes
+      document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+          if (!appState.isCalculating) plotSurface();
+        });
+      });
+      
+      // Exemplos
+      document.querySelectorAll('.example-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const equation = e.target.closest('.example-btn').dataset.eq;
+          const name = e.target.closest('.example-btn').dataset.name;
+          document.getElementById('math-input').setValue(equation);
+          animationManager.pulseElement('math-input');
+          showMessage(`Carregado: ${name}`, 'info');
+          plotSurface();
+        });
+      });
+      
+      // Botões de ação principais
+      document.getElementById('plot-button').addEventListener('click', plotSurface);
+      document.getElementById('reset-button').addEventListener('click', resetInterface);
+      
+      // Botões do header
+      document.getElementById('theme-toggle').addEventListener('click', () => themeManager.toggle());
+      document.getElementById('save-btn').addEventListener('click', saveVisualization);
+      document.getElementById('history-btn').addEventListener('click', showHistory);
+      document.getElementById('export-btn').addEventListener('click', exportImage);
+      
+      // Animações
+      document.getElementById('auto-rotate').addEventListener('click', toggleAutoRotate);
+      document.getElementById('animate-params').addEventListener('click', animateParameters);
+      
+      // Modais
+      document.querySelectorAll('.modal-close').forEach(btn => {
+        btn.addEventListener('click', closeModals);
+      });
+      
+      // Fechar modais ao clicar fora
+      document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModals();
+        });
+      });
+      
+      // Enter para plotar
+      document.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !appState.isCalculating) {
+          plotSurface();
+        }
+      });
+    }
+
+    // Função principal de plotagem CORRIGIDA
+    window.plotSurface = function() {
+      if (appState.isCalculating) return;
+      
+      const button = document.getElementById('plot-button');
+      const infoText = document.getElementById('info-text');
+      
+      // Estado de loading
+      appState.isCalculating = true;
+      button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculando...';
+      button.disabled = true;
+      infoText.textContent = 'Processando equação...';
+      
+      const startTime = performance.now();
+      
+      try {
+        const equation = document.getElementById("math-input").getValue();
+        const range = parseFloat(document.getElementById("range").value);
+        const resolution = parseInt(document.getElementById("resolution").value);
+        const cuts = getActiveCuts();
+        
+        appState.currentEquation = equation;
+        appState.currentRange = range;
+        appState.currentResolution = resolution;
+        
+        // Adicionar ao histórico
+        storage.addToHistory(equation);
+        
+        const processed = processFormula(equation);
+        console.log('📐 Tipo:', processed.type, 'Fórmula:', processed.formula);
+        
+        // DETECÇÃO MELHORADA DE FORMAS GEOMÉTRICAS
+        const cleanEq = equation.toLowerCase().replace(/\s/g, '');
+        
+        if (cleanEq.includes('x^2+y^2+z^2=25') || cleanEq.includes('x²+y²+z²=25')) {
+          console.log('🎯 ESFERA detectada - usando método especial');
+          plotSphere(range, resolution, cuts);
+        } else if (processed.type === 'explicit') {
+          plotExplicitSurface(processed.formula, equation, range, resolution, cuts);
+        } else {
+          plotImplicitSurface(processed.formula, equation, range, resolution, cuts);
+        }
+        
+        const endTime = performance.now();
+        document.getElementById('performance-info').textContent = 
+          `Gerado em ${(endTime - startTime).toFixed(0)}ms`;
+        
+        infoText.textContent = 'Visualização gerada com sucesso!';
+        showMessage('Gráfico gerado com sucesso!', 'success');
+        
+      } catch (error) {
+        console.error('❌ Erro ao plotar:', error);
+        infoText.textContent = `Erro: ${error.message}`;
+        showMessage(error.message, 'error');
+      } finally {
+        appState.isCalculating = false;
+        button.innerHTML = '<i class="fas fa-play"></i> Gerar Visualização';
+        button.disabled = false;
+      }
+    }
+
+    // FUNÇÃO ESPECIAL PARA ESFERA
+    function plotSphere(range, resolution, cuts) {
+      console.log('🏀 Plotando esfera...');
+      
+      // Plotar baseado na view atual
+      const view = appState.currentView;
+      
+      if (view === '3d' || view === 'both') {
+        const target3D = view === 'both' ? plotly3DBoth : plotly3D;
+        target3D.plotSphereOptimized('x² + y² + z² = 25', cuts);
+      }
+      
+      if (view === '2d' || view === 'both') {
+        const target2D = view === 'both' ? plotly2DBoth : plotly2D;
+        plotSphere2D(target2D, range);
+      }
+    }
+
+    // Plotagem 2D para esfera
+    function plotSphere2D(plotly2DManager, range) {
+      const points = 100;
+      const x = [], y = [];
+      
+      // Gerar círculo (projeção da esfera no plano z=0)
+      for (let i = 0; i <= points; i++) {
+        const angle = (i / points) * 2 * Math.PI;
+        const radius = 5; // Para x² + y² + z² = 25
+        x.push(radius * Math.cos(angle));
+        y.push(radius * Math.sin(angle));
+      }
+      
+      plotly2DManager.plotFunction2D(x, y, 'x² + y² = 25 (Esfera)', { 
+        color: '#4ecdc4',
+        name: 'Esfera (projeção)',
+        width: 3
+      });
+    }
+
+    function plotExplicitSurface(formula, equation, range, resolution, cuts) {
+      if (!validateFunction(formula, ['x', 'y'])) {
+        throw new Error('Expressão inválida para modo explícito');
+      }
+      
+      const F = new Function("x", "y", `return ${formula};`);
+      const step = (2 * range) / resolution;
+      
+      const x = generateRange(-range, range, step);
+      const y = generateRange(-range, range, step);
+      const z = [];
+      
+      console.log('📊 Gerando grid explícito:', x.length, 'x', y.length, 'pontos');
+      
+      for (let i = 0; i < x.length; i++) {
+        let row = [];
+        for (let j = 0; j < y.length; j++) {
+          try {
+            const value = F(x[i], y[j]);
+            row.push(typeof value === 'number' && isFinite(value) ? value : 0);
+          } catch {
+            row.push(0);
+          }
+        }
+        z.push(row);
+      }
+      
+      console.log('✅ Dados explícitos gerados. Plotando...');
+      
+      // Plotar baseado na view atual
+      const view = appState.currentView;
+      
+      if (view === '3d' || view === 'both') {
+        const target3D = view === 'both' ? plotly3DBoth : plotly3D;
+        target3D.plotExplicit(x, y, z, equation, cuts);
+      }
+      
+      if (view === '2d' || view === 'both') {
+        const target2D = view === 'both' ? plotly2DBoth : plotly2D;
+        target2D.plotContour(x, y, z, equation);
+      }
+    }
+
+    function plotImplicitSurface(formula, equation, range, resolution, cuts) {
+      console.log('🔍 Iniciando plotagem implícita:', formula);
+      
+      if (!validateFunction(formula, ['x', 'y', 'z'])) {
+        throw new Error('Expressão inválida para modo implícito');
+      }
+      
+      const F = new Function("x", "y", "z", `return ${formula};`);
+      const tol = 1.0;
+      
+      // Ajustar resolução para performance
+      const adaptiveResolution = Math.min(resolution, 30);
+      const step = (2 * range) / adaptiveResolution;
+      
+      const xs = [], ys = [], zs = [], values = [];
+      let pointCount = 0;
+      const maxPoints = 15000;
+      
+      console.log('📊 Gerando pontos implícitos...');
+      
+      for (let x = -range; x <= range && pointCount < maxPoints; x += step) {
+        for (let y = -range; y <= range && pointCount < maxPoints; y += step) {
+          for (let z = -range; z <= range && pointCount < maxPoints; z += step) {
+            try {
+              const value = F(x, y, z);
+              if (Math.abs(value) < tol * 2) {
+                xs.push(x);
+                ys.push(y);
+                zs.push(z);
+                values.push(isFinite(value) ? value : Number.MAX_SAFE_INTEGER);
+                pointCount++;
+              }
+            } catch {
+              // Ignorar pontos com erro
+            }
+          }
+        }
+      }
+      
+      console.log(`✅ Pontos implícitos gerados: ${pointCount}`);
+      
+      const view = appState.currentView;
+      
+      if (view === '3d' || view === 'both') {
+        const target3D = view === 'both' ? plotly3DBoth : plotly3D;
+        if (pointCount > 0) {
+          target3D.plotImplicit(xs, ys, zs, values, equation, cuts, tol);
+        } else {
+          showMessage('Não foi possível gerar pontos para esta superfície', 'warning');
+        }
+      }
+      
+      if (view === '2d' || view === 'both') {
+        const target2D = view === 'both' ? plotly2DBoth : plotly2D;
+        plotImplicit2D(xs, ys, zs, values, equation, target2D, tol);
+      }
+    }
+
+    function plotImplicit2D(xs, ys, zs, values, equation, plotly2DManager, tol) {
+      const x = [], y = [];
+      
+      for (let i = 0; i < xs.length; i++) {
+        if (Math.abs(zs[i]) < tol && Math.abs(values[i]) < tol * 2) {
+          x.push(xs[i]);
+          y.push(ys[i]);
+        }
+      }
+      
+      console.log(`📊 Pontos 2D gerados: ${x.length}`);
+      
+      if (x.length > 10) {
+        plotly2DManager.plotFunction2D(x, y, equation + ' (2D)', { 
+          color: '#ef4444',
+          name: 'Projeção 2D',
+          mode: 'markers',
+          width: 2
+        });
+      } else {
+        // Fallback: plotar contorno básico
+        const fallbackX = generateRange(-5, 5, 0.5);
+        const fallbackY = generateRange(-5, 5, 0.5);
+        const fallbackZ = [];
+        
+        for (let i = 0; i < fallbackX.length; i++) {
+          let row = [];
+          for (let j = 0; j < fallbackY.length; j++) {
+            try {
+              const F = new Function("x", "y", `return ${equation.includes('=') ? equation.split('=')[0].trim() : '0'};`);
+              row.push(F(fallbackX[i], fallbackY[j]));
+            } catch {
+              row.push(null);
+            }
+          }
+          fallbackZ.push(row);
+        }
+        
+        plotly2DManager.plotContour(fallbackX, fallbackY, fallbackZ, equation);
+      }
+    }
+
+    // Sistema de views
+    function switchView(view) {
+      appState.currentView = view;
+      
+      console.log(`🔄 Mudando para view: ${view}`);
+      
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      
+      document.querySelectorAll('.view-container').forEach(container => {
+        container.classList.remove('active');
+      });
+      
+      if (view === 'both') {
+        document.getElementById('view-both').classList.add('active');
+        setTimeout(() => {
+          plotly2DBoth.resize();
+          plotly3DBoth.resize();
+        }, 100);
+      } else {
+        document.getElementById(`view-${view}`).classList.add('active');
+      }
+      
+      if (!appState.isCalculating && appState.currentEquation) {
+        setTimeout(() => plotSurface(), 50);
+      }
+      
+      saveSettings();
+    }
+
+    function resetInterface() {
+      document.getElementById('math-input').setValue('z = x^2 + y^2');
+      document.getElementById('range').value = '5';
+      document.getElementById('resolution').value = '50';
+      document.getElementById('cutX').checked = true;
+      document.getElementById('cutY').checked = true;
+      document.getElementById('cutZ').checked = true;
+      
+      updateRangeValue();
+      updateResolutionValue();
+      
+      plotSurface();
+      showMessage('Interface redefinida', 'success');
+    }
+
+    function updateRangeValue() {
+      const range = document.getElementById('range').value;
+      document.getElementById('range-value').textContent = `±${range}`;
+    }
+
+    function updateResolutionValue() {
+      const resolution = document.getElementById('resolution').value;
+      document.getElementById('resolution-value').textContent = `${resolution} pontos`;
+    }
+
+    function getActiveCuts() {
+      return {
+        x: document.getElementById("cutX").checked,
+        y: document.getElementById("cutY").checked,
+        z: document.getElementById("cutZ").checked
+      };
+    }
+
+    function saveSettings() {
+      const settings = {
+        view: appState.currentView,
+        equation: document.getElementById('math-input').getValue(),
+        range: document.getElementById('range').value,
+        resolution: document.getElementById('resolution').value,
+        cutX: document.getElementById('cutX').checked,
+        cutY: document.getElementById('cutY').checked,
+        cutZ: document.getElementById('cutZ').checked,
+        theme: themeManager.getTheme()
+      };
+      storage.saveSettings(settings);
+    }
+
+    function loadSavedSettings() {
+      const settings = storage.getSettings();
+      appState.currentView = settings.view || '3d';
+      document.getElementById('math-input').setValue(settings.equation || 'z = x^2 + y^2');
+      document.getElementById('range').value = settings.range || '5';
+      document.getElementById('resolution').value = settings.resolution || '50';
+      document.getElementById('cutX').checked = settings.cutX !== undefined ? settings.cutX : true;
+      document.getElementById('cutY').checked = settings.cutY !== undefined ? settings.cutY : true;
+      document.getElementById('cutZ').checked = settings.cutZ !== undefined ? settings.cutZ : true;
+      
+      if (settings.theme) {
+        themeManager.setTheme(settings.theme);
+      }
+      
+      updateRangeValue();
+      updateResolutionValue();
+      switchView(appState.currentView);
+    }
+
+    // Sistema de mensagens
+    function showMessage(text, type = 'info') {
+      const existingMessages = document.querySelectorAll('.message');
+      existingMessages.forEach(msg => msg.remove());
+      
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${type}`;
+      messageDiv.textContent = text;
+      
+      document.querySelector('.sidebar').prepend(messageDiv);
+      
+      if (type !== 'error') {
+        setTimeout(() => messageDiv.remove(), 4000);
+      }
+    }
+
+    // ==========================================
+    // FUNÇÕES DE ANIMAÇÃO IMPLEMENTADAS
+    // ==========================================
+
+    function toggleAutoRotate() {
+      const button = document.getElementById('auto-rotate');
+      const isRotating = animationManager.isRotating;
+      
+      if (isRotating) {
+        animationManager.stopRotation();
+        button.innerHTML = '<i class="fas fa-sync-alt"></i> Rotação Automática';
+        button.style.background = 'var(--card-bg)';
+        showMessage('Rotação automática desativada', 'info');
+      } else {
+        const view = appState.currentView;
+        let plotly3DManager;
+        
+        if (view === '3d') {
+          plotly3DManager = plotly3D;
+        } else if (view === 'both') {
+          plotly3DManager = plotly3DBoth;
+        } else {
+          showMessage('Rotação automática só está disponível nas visualizações 3D', 'warning');
+          return;
+        }
+        
+        animationManager.startRotation(plotly3DManager);
+        button.innerHTML = '<i class="fas fa-stop"></i> Parar Rotação';
+        button.style.background = 'var(--primary)';
+        button.style.color = 'white';
+        showMessage('Rotação automática ativada', 'success');
+      }
+    }
+
+    function animateParameters() {
+      try {
+        const equation = document.getElementById('math-input').getValue();
+        
+        // Verificar se a equação tem um parâmetro que pode ser animado
+        if (!equation.includes('a') && !equation.includes('b') && !equation.includes('c')) {
+          showMessage('Adicione um parâmetro (a, b ou c) à equação para animar. Ex: z = a*x^2 + y^2', 'info');
+          return;
+        }
+        
+        // Determinar qual parâmetro animar
+        let paramName = 'a';
+        if (equation.includes('b')) paramName = 'b';
+        if (equation.includes('c')) paramName = 'c';
+        
+        const startValue = 0.5;
+        const endValue = 2;
+        
+        animationManager.animateParameter(equation, paramName, startValue, endValue, 3000);
+        showMessage(`Animando parâmetro ${paramName} de ${startValue} para ${endValue}`, 'success');
+        
+      } catch (error) {
+        showMessage('Erro na animação de parâmetros: ' + error.message, 'error');
+      }
+    }
+
+    // ==========================================
+    // FUNÇÕES DO HEADER
+    // ==========================================
+
+    function saveVisualization() {
+      const equation = document.getElementById('math-input').getValue();
+      const name = prompt('Nome para salvar esta visualização:', `Visualização ${new Date().toLocaleString()}`);
+      
+      if (name) {
+        const data = {
+          equation: equation,
+          range: appState.currentRange,
+          resolution: appState.currentResolution,
+          cuts: getActiveCuts(),
+          viewMode: appState.currentView
+        };
+        
+        storage.saveVisualization(name, data);
+        showMessage(`Visualização "${name}" salva com sucesso!`, 'success');
+      }
+    }
+
+    function showHistory() {
+      const history = storage.getHistory();
+      const modal = document.getElementById('history-modal');
+      const list = document.getElementById('history-list');
+      
+      list.innerHTML = '';
+      
+      if (history.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: var(--text-light);">Nenhuma equação no histórico</p>';
+      } else {
+        history.forEach(item => {
+          const historyItem = document.createElement('div');
+          historyItem.className = 'history-item';
+          historyItem.innerHTML = `
+            <div class="equation">${item.equation}</div>
+            <div class="timestamp">${new Date(item.timestamp).toLocaleString()}</div>
+          `;
+          
+          historyItem.addEventListener('click', () => {
+            document.getElementById('math-input').setValue(item.equation);
+            modal.classList.remove('active');
+            plotSurface();
+          });
+          
+          list.appendChild(historyItem);
+        });
+      }
+      
+      modal.classList.add('active');
+    }
+
+    function exportImage() {
+      const view = appState.currentView;
+      
+      if (view === '3d') {
+        plotly3D.exportImage();
+      } else if (view === '2d') {
+        plotly2D.exportImage();
+      } else {
+        // Para modo ambos, exportar apenas o 3D por enquanto
+        plotly3DBoth.exportImage();
+      }
+      
+      showMessage('Imagem exportada com sucesso!', 'success');
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal').forEach(modal => {
+        modal.classList.remove('active');
+      });
+    }
+
+    // Exportar funções globais necessárias
+    window.plotSurface = plotSurface;
+    window.switchView = switchView;
+
+    // Event listeners para salvar automaticamente
+    document.addEventListener('change', saveSettings);
+    document.addEventListener('input', saveSettings);
+  </script>
+</body>
+</html>
